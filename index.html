@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>测一测｜和你灵魂匹配的那座城市</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap">
+<style>
+:root{
+  --paper:#FAF7F1; --paper2:#F2EDE4; --ink:#2F3A42; --ink2:#5A666E; --ink3:#8A939A;
+  --line:#E6DFD3; --card:#FFFDF9;
+  --serif:"Noto Serif SC","Songti SC",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--sans);color:var(--ink);background:var(--paper);
+  min-height:100vh;line-height:1.7;
+  background-image:
+    radial-gradient(60vmax 50vmax at 82% -8%,#EDF2EF 0%,#EDF2EF00 62%),
+    radial-gradient(52vmax 44vmax at 8% 108%,#F2E9DC 0%,#F2E9DC00 60%);
+  background-attachment:fixed;
+}
+.wrap{width:min(720px,100%);margin:0 auto;padding:clamp(18px,4vw,34px) clamp(16px,4vw,24px) 60px}
+
+/* ===== 通用 ===== */
+.serif{font-family:var(--serif)}
+.ghost{font-size:12px;letter-spacing:.18em;color:var(--ink3);text-transform:uppercase}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid var(--line);background:#fff;color:var(--ink);
+  font-family:var(--sans);font-size:15px;padding:13px 26px;border-radius:999px;
+  cursor:pointer;transition:.25s ease;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px -18px rgba(47,58,66,.5)}
+.btn:active{transform:translateY(0) scale(.985)}
+.btn.main{background:var(--ink);color:#FBF7EF;border-color:var(--ink)}
+.btn.main:hover{box-shadow:0 16px 34px -22px rgba(47,58,66,.9)}
+.btn.ghostbtn{background:transparent;color:var(--ink2);font-size:13.5px;padding:11px 18px}
+
+/* ===== 首页 ===== */
+#home{display:flex;flex-direction:column;min-height:calc(100vh - 120px);justify-content:center}
+.cover{
+  position:relative;text-align:center;padding:clamp(30px,7vw,52px) clamp(18px,5vw,40px);
+  border-radius:26px;background:linear-gradient(168deg,#FFFEFA 0%,#F7F2E8 100%);
+  border:1px solid #EFE7D9;overflow:hidden;
+  box-shadow:0 30px 60px -52px rgba(60,50,40,.8);
+}
+.cover:before,.cover:after{
+  content:"";position:absolute;border-radius:50%;border:1px solid #E7DED0;pointer-events:none;
+}
+.cover:before{width:280px;height:280px;left:-120px;top:-130px}
+.cover:after{width:220px;height:220px;right:-110px;bottom:-120px}
+.mapdots{position:absolute;inset:0;pointer-events:none;opacity:.5}
+.mapdots span{position:absolute;width:4px;height:4px;border-radius:50%;background:#C9BFAC}
+.cover .tag{position:relative;z-index:1;display:inline-block;font-size:11.5px;letter-spacing:.28em;color:#8C8172;border-bottom:1px solid #DCD1BF;padding-bottom:6px}
+.cover h1{
+  position:relative;z-index:1;font-family:var(--serif);font-weight:600;
+  font-size:clamp(28px,7.2vw,44px);line-height:1.35;margin:clamp(16px,4vw,26px) 0 0;letter-spacing:.02em;
+}
+.cover h1 em{font-style:normal;color:#5E7E77}
+.lede{position:relative;z-index:1;margin:clamp(14px,3.6vw,20px) auto 0;max-width:30em;font-size:clamp(13.5px,3.6vw,15px);line-height:1.95;color:var(--ink2);font-weight:300}
+.hint{position:relative;z-index:1;margin-top:10px;font-size:12.5px;color:var(--ink3);letter-spacing:.04em}
+.startrow{position:relative;z-index:1;margin-top:clamp(26px,6vw,38px);display:flex;flex-direction:column;align-items:center;gap:12px}
+.note{font-size:12px;color:var(--ink3);letter-spacing:.02em}
+
+/* ===== 答题 ===== */
+#quiz{display:none}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.q-count{font-size:12.5px;color:var(--ink3);font-variant-numeric:tabular-nums;letter-spacing:.05em}
+.q-count b{color:var(--ink);font-weight:500;font-size:15px}
+.bar{height:4px;border-radius:3px;background:#E9E2D6;margin-top:12px;overflow:hidden}
+.bar-fill{height:100%;width:4%;border-radius:3px;background:linear-gradient(90deg,#A9C0B8,#7C9C93);transition:width .35s ease}
+.qcard{
+  margin-top:clamp(20px,4.5vw,30px);background:var(--card);border:1px solid #EFE8DC;
+  border-radius:22px;padding:clamp(22px,5.4vw,34px) clamp(18px,4.6vw,30px);
+  box-shadow:0 26px 50px -44px rgba(60,50,40,.9);
+}
+.q-no{font-family:var(--serif);font-size:12px;letter-spacing:.3em;color:#A79C8C}
+.q-text{font-family:var(--serif);font-size:clamp(18px,4.6vw,24px);line-height:1.6;margin:12px 0 0;font-weight:600}
+.opts{margin-top:clamp(16px,4vw,24px);display:flex;flex-direction:column;gap:10px}
+.opt{
+  display:flex;align-items:flex-start;gap:12px;
+  border:1px solid #EDE6DA;background:#FCFAF5;border-radius:14px;
+  padding:14px 16px;cursor:pointer;transition:.2s ease;
+  font-size:clamp(14px,3.9vw,15.5px);line-height:1.6;color:var(--ink2);
+}
+.opt:hover{border-color:#CFC3AF;background:#FFFDF8}
+.opt .key{
+  flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:1px solid #D8CCB8;
+  font-size:11px;color:#9C9080;display:flex;align-items:center;justify-content:center;margin-top:2px;
+}
+.opt.done{border-color:#8FA9A1;background:#F2F7F5;color:var(--ink)}
+.opt.done .key{background:#7C9C93;border-color:#7C9C93;color:#fff}
+.qfoot{margin-top:clamp(16px,4vw,22px);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tap-note{font-size:12px;color:var(--ink3)}
+
+/* ===== 计算中 ===== */
+#computing{
+  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(250,247,241,.82);backdrop-filter:blur(6px);
+  opacity:0;pointer-events:none;transition:.3s;z-index:20;
+}
+#computing.show{opacity:1;pointer-events:auto}
+.compbox{text-align:center}
+.spin{width:40px;height:40px;margin:0 auto 16px;border-radius:50%;border:2px solid #E4DACB;border-top-color:#7C9C93;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.compbox p{margin:0;font-size:13.5px;color:var(--ink2);letter-spacing:.04em}
+
+/* ===== 结果 ===== */
+#result{display:none}
+.passport{
+  position:relative;border-radius:26px;padding:clamp(26px,6vw,40px) clamp(20px,5vw,34px);
+  color:#FFFDF8;overflow:hidden;border:1px solid rgba(255,255,255,.5);
+  box-shadow:0 34px 66px -50px rgba(40,50,55,.9);
+}
+.passport .p-en{font-size:11px;letter-spacing:.34em;opacity:.82}
+.passport .p-city{font-family:var(--serif);font-weight:700;font-size:clamp(38px,10vw,60px);line-height:1.2;margin:10px 0 0;letter-spacing:.04em;text-shadow:0 6px 24px rgba(0,0,0,.16)}
+.passport .p-region{margin-top:8px;font-size:12.5px;letter-spacing:.1em;opacity:.88}
+.kw{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.kw span{font-size:11.5px;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);letter-spacing:.06em}
+.p-slogan{margin-top:20px;font-family:var(--serif);font-size:clamp(16px,4.2vw,19px);line-height:1.7;padding-left:12px;border-left:2px solid rgba(255,255,255,.65)}
+
+.res-block{background:var(--card);border:1px solid #EFE8DC;border-radius:18px;padding:clamp(18px,4.4vw,26px);margin-top:14px}
+.res-block h3{margin:0 0 10px;font-family:var(--serif);font-size:clamp(16px,4.2vw,18px);font-weight:600;letter-spacing:.02em}
+.res-block h3 i{font-style:normal;font-size:11px;letter-spacing:.2em;color:#A79C8C;margin-left:8px}
+.res-block p{margin:0;font-size:clamp(13.5px,3.8vw,15px);line-height:1.95;color:var(--ink2);font-weight:300}
+.easter{margin-top:12px;background:#F6F2EA;border:1px dashed #DFD3C0;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.8;color:#6B6357}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.actions .btn{flex:1 1 150px}
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(10px);
+  background:rgba(47,58,66,.94);color:#FBF7EF;font-size:13px;padding:9px 18px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:.28s;z-index:30;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:520px){
+  .wrap{padding-bottom:44px}
+  .opt{padding:13px 14px;gap:10px}
+  .actions .btn{flex:1 1 100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 视图：首页 ===== -->
+  <section id="home">
+    <div class="cover">
+      <div class="mapdots" id="mapdots"></div>
+      <span class="tag">CITY SOUL TEST</span>
+      <h1>测一测<br>和你灵魂匹配的<em>那座城市</em></h1>
+      <p class="lede">不用看过攻略，也不用查过地图。<br>三十道日常小题，看看你身上那股劲儿，更像哪座城。</p>
+      <p class="hint">没有标准答案 · 凭第一反应 · 40 座城市在等你</p>
+      <div class="startrow">
+        <button class="btn main" id="startBtn" type="button">开始测试</button>
+        <p class="note">30 题约 3 分钟 · 结果可截图</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：答题 ===== -->
+  <section id="quiz">
+    <div class="topbar">
+      <span class="ghost">CITY SOUL TEST</span>
+      <div class="q-count"><b id="qNow">01</b><span id="qTotal"> / 30</span></div>
+    </div>
+    <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+    <div class="qcard">
+      <div class="q-no" id="qNo">Q 01</div>
+      <p class="q-text" id="qText"></p>
+      <div class="opts" id="opts"></div>
+      <div class="qfoot">
+        <button class="btn ghostbtn" id="backBtn" type="button">← 上一题</button>
+        <span class="tap-note">选一个最像你的</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：结果 ===== -->
+  <section id="result">
+    <div id="passport" class="passport">
+      <div class="p-en" id="pEn"></div>
+      <h2 class="p-city" id="pCity" style="margin:10px 0 0"></h2>
+      <div class="p-region" id="pRegion"></div>
+      <div class="kw" id="pKw"></div>
+      <div class="p-slogan" id="pSlogan"></div>
+    </div>
+
+    <div class="res-block">
+      <h3>为什么是这座城<i>WHY</i></h3>
+      <p id="pWhy"></p>
+    </div>
+
+    <div class="res-block">
+      <h3>你的隐藏特质<i>HIDDEN</i></h3>
+      <p id="pHidden"></p>
+      <div class="easter" id="pEgg"></div>
+    </div>
+
+    <div class="res-block">
+      <h3>你的三种气质<i>TRAITS</i></h3>
+      <p id="pTraits"></p>
+    </div>
+
+    <div class="actions">
+      <button class="btn main" id="saveBtn" type="button">保存结果卡片</button>
+      <button class="btn" id="shareBtn" type="button">复制分享文案</button>
+      <button class="btn" id="retryBtn" type="button">再测一次</button>
+    </div>
+  </section>
+</div>
+
+<div id="computing"><div class="compbox"><div class="spin"></div><p>正在对照四十座城市的气质…</p></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== 数据 =====
+const DIM_NAMES = {"O":"秩序感","S":"效率感","W":"人情味","Q":"独处力","F":"自由心","T":"扛事力","C":"好奇心","E":"审美力","L":"松弛感","N":"直给劲"};
+const CITIES = [{"n":"北京","en":"BEIJING","r":"北方 · 大城","kw":["有分寸","扛事","底子厚"],"c":0,"sl":"稳住，就已经赢了一半","w":"你是那种进了陌生场合先看规则、再找位置的人。别人慌的时候你在算，别人散的时候你在收尾。可靠不是天赋，是你一次次把自己按回正轨练出来的。","h":"嘴上说“都行”，心里早排好了三套方案。","e":"你的旅行攻略比公司流程还清楚。","p":"O","s":"T","t":"S"},{"n":"上海","en":"SHANGHAI","r":"江南 · 大城","kw":["体面","利落","留余地"],"c":1,"sl":"把日子过得有分寸，也有光","w":"你习惯把事做利落，也习惯把自己收拾体面。不吵不闹，可每一步都算得清——温柔和锋利，你都留了余地。","h":"再忙也要给生活留一点好看。","e":"你连外卖备注都写得像公文。","p":"E","s":"S","t":"O"},{"n":"广州","en":"GUANGZHOU","r":"南国 · 老城","kw":["热络","实在","能熬"],"c":2,"sl":"热热闹闹，才叫过日子","w":"你不爱把苦挂在脸上，遇事第一反应是“先解决”。对人有分寸的热络，对生活有实在的耐心——你是那种把难处熬成汤、一口喝掉的人。","h":"看着随和，其实底线比谁都清楚。","e":"你微信收藏里一半是店，一半是攻略。","p":"W","s":"L","t":"T"},{"n":"深圳","en":"SHENZHEN","r":"南方 · 新城","kw":["试了再说","年轻","不服"],"c":3,"sl":"先跑起来，路会自己长出来","w":"你对新东西有天然的兴奋，对旧规矩没那么耐心。别人还在讨论，你已经在试——你不是不怕错，你是知道自己错了还能改。","h":"偶尔也想躺平，闹钟一响又冲了。","e":"你的手机电量从来没红过。","p":"C","s":"S","t":"O"},{"n":"成都","en":"CHENGDU","r":"西南 · 平原","kw":["松弛","会过","有底"],"c":4,"sl":"慢一点，也是一种本事","w":"你不是没追求，是不愿意把日子过得像赶工。该做的事你会做，做完就去喝茶——你把“活得像个人”这件事，完成得比别人好。","h":"看着散，关键时刻一次没掉过链子。","e":"你的待办清单最后一条常写着“算了”。","p":"L","s":"W","t":"F"},{"n":"重庆","en":"CHONGQING","r":"西南 · 山城","kw":["直给","护短","热心"],"c":5,"sl":"话糙一点，心是烫的","w":"你说话不绕弯，做事不拖泥带水。别人觉得你冲，其实你只是懒得演——你把力气都花在真事上，把热乎都给了熟人。","h":"凶是保护色，护短是本能。","e":"你劝人最狠的一句是“走，我请你吃火锅”。","p":"N","s":"W","t":"T"},{"n":"杭州","en":"HANGZHOU","r":"江南 · 湖山","kw":["讲究","留白","敏"],"c":6,"sl":"日子要好看，也要留白","w":"你对细节敏感，对环境挑剔，但不吵不闹。你更愿意把生活打磨得舒服、顺眼——那不是矫情，是你知道什么值得。","h":"表面温吞，审美上寸步不让。","e":"你手机里存着三家“心情不好就去”的店。","p":"E","s":"Q","t":"F"},{"n":"西安","en":"XI'AN","r":"西北 · 古都","kw":["耐得住","有根","倔"],"c":7,"sl":"有根基的人，走得不快也不慌","w":"你不急着证明自己，也不太受潮流影响。认准的事，你能做很久——你的底气不来自声量，来自你确实攒下过东西。","h":"看起来很稳，其实心里有股倔劲。","e":"你的老物件比新东西多。","p":"T","s":"O","t":"E"},{"n":"南京","en":"NANJING","r":"江南 · 旧都","kw":["安静","记得","有分量"],"c":8,"sl":"不说，但都记得","w":"你话不多，观察很细；不抢话，也不轻易表态。别人以为你淡，其实你什么都放在心里——你的温柔，是有重量的那种。","h":"沉默的时候，是在心里给人打分。","e":"你记得每个人的忌口。","p":"Q","s":"T","t":"E"},{"n":"武汉","en":"WUHAN","r":"中部 · 江城","kw":["火爆","能扛","讲理"],"c":9,"sl":"能扛事的人，说话都带风","w":"你反应快、脾气直，遇事第一反应是上手解决。看起来火爆，其实最讲道理——你把善意藏在效率里，不藏在客套里。","h":"骂完你，转头就帮你把事办了。","e":"你说话像在吵架，吵架像在讲道理。","p":"N","s":"T","t":"S"},{"n":"长沙","en":"CHANGSHA","r":"中南 · 湘江","kw":["热闹","带气氛","热心"],"c":10,"sl":"有人一起，事就不算事","w":"你天生会带气氛，也真心关心人。别人累了会沉默，你累了会点一桌菜——你用热闹把大家捞起来，也把自己捞起来。","h":"最会劝人的那个，常常自己扛着。","e":"你的“随便吃点”，能点八个菜。","p":"W","s":"N","t":"L"},{"n":"苏州","en":"SUZHOU","r":"江南 · 水巷","kw":["细","讲究","不争"],"c":11,"sl":"细处见真章","w":"你不太爱争，但对“怎么做”有自己的标准。慢工出细活，你信这个——你不追求声势，只追求拿得出手。","h":"温柔是礼貌，挑剔是底线。","e":"你能为一只杯子逛半小时。","p":"E","s":"L","t":"Q"},{"n":"天津","en":"TIANJIN","r":"北方 · 海河","kw":["松弛","逗","门儿清"],"c":12,"sl":"会玩的人，日子不会太差","w":"你有把严肃事说轻的本事。不是不上心，是知道绷太紧没用——你用玩笑消化压力，也顺手把身边人逗松了。","h":"笑得最欢，心里门儿清。","e":"你能把任何坏消息讲成段子。","p":"L","s":"W","t":"N"},{"n":"青岛","en":"QINGDAO","r":"东海 · 港城","kw":["开阔","痛快","不计较"],"c":13,"sl":"该喝就喝，该散就散","w":"你身上有股开阔劲儿，不爱计较，也不爱被管。喜欢就靠近，不合适就走开——你活得比大多数人都痛快。","h":"看着大大咧咧，记仇不超过三天。","e":"你的快乐很简单：风、海、一杯冰的。","p":"F","s":"L","t":"W"},{"n":"厦门","en":"XIAMEN","r":"东南 · 海岛","kw":["好看","慢","有主意"],"c":14,"sl":"生活要有海，也要有光","w":"你对好看的、舒服的东西有执念，也愿意为此慢下来。别人忙着赶路，你在挑一条更好看的路线——这不是浪费，是你会活。","h":"文艺是外皮，主意很正。","e":"你的照片永远比人先到。","p":"F","s":"E","t":"Q"},{"n":"大连","en":"DALIAN","r":"北方 · 海滨","kw":["敞亮","直爽","糙中带细"],"c":15,"sl":"敞亮一点，什么都好说","w":"你不太藏心思，喜欢就明说，不高兴也写在脸上。靠海长大似的敞亮，让你身边的人省心——跟你相处，不用猜。","h":"糙是表象，讲究起来很吓人。","e":"你说“随便”，是真的随便。","p":"F","s":"N","t":"T"},{"n":"昆明","en":"KUNMING","r":"西南 · 春城","kw":["慢半拍","有呼吸","会看"],"c":16,"sl":"不着急，花会自己开","w":"你对季节、天气、光线都有感觉，日子过得有呼吸感。别人在赶，你在看——你不是没目标，是不想把过程过没了。","h":"慢性子，但从不误大事。","e":"你出门必带外套，哪怕三十度。","p":"C","s":"L","t":"Q"},{"n":"哈尔滨","en":"HARBIN","r":"东北 · 冰城","kw":["热乎","直","行动派"],"c":17,"sl":"外头冷，里头热","w":"你说话直、做事爽，情绪不藏。天越冷，人越热乎——你把温柔都放在行动里，比如一句“吃了没”。","h":"嘴上损你，手上给你留了位置。","e":"你的热情，都用“来，整点”开头。","p":"N","s":"F","t":"T"},{"n":"沈阳","en":"SHENYANG","r":"东北 · 老工业","kw":["硬气","实在","重情义"],"c":18,"sl":"别客气，都是自己人","w":"你有股老派的靠谱：话不多，事办到。看不惯虚的，也懒得演——你把情义放在明面上，谁对你好，你记一辈子。","h":"面上硬，心里软得很。","e":"你请客从来不让别人掏钱。","p":"T","s":"N","t":"O"},{"n":"郑州","en":"ZHENGZHOU","r":"中原 · 枢纽","kw":["往前挪","能扛","踏实"],"c":19,"sl":"一步一步，就到了","w":"你习惯把事往前推，不爱原地等。能吃苦，也能扛压——你不觉得这有多了不起，你只是知道日子得自己往前挪。","h":"累到不行也不喊停。","e":"你出门永远提前十分钟。","p":"S","s":"T","t":"W"},{"n":"济南","en":"JINAN","r":"齐鲁 · 泉城","kw":["厚道","不欠","有秤"],"c":20,"sl":"厚道的人，走得远","w":"你不喜欢争，也不喜欢欠。做事讲个“过得去”，做人也讲个“对得起”——你是那种不显眼、但很靠得住的人。","h":"不争不抢，心里有杆秤。","e":"你劝人少喝酒，自己先干了一杯。","p":"T","s":"W","t":"O"},{"n":"合肥","en":"HEFEI","r":"江淮 · 科教","kw":["闷声","清醒","积累"],"c":21,"sl":"不响，但在往前","w":"你不太爱表现，习惯先看明白再动手。别人热闹的时候，你在积累——你不追风口，你等风来。","h":"存在感低，成长曲线陡。","e":"你的计划表从不给人看。","p":"O","s":"S","t":"T"},{"n":"福州","en":"FUZHOU","r":"东南 · 榕城","kw":["温吞","耐性","不僵"],"c":22,"sl":"慢慢来，我一直在","w":"你性子温，耐性好，不喜欢把关系搞僵。看着好说话，其实认准的人和事，你一等就是很多年。","h":"不争，但也不退。","e":"你家的茶，永远续得上。","p":"Q","s":"W","t":"L"},{"n":"南昌","en":"NANCHANG","r":"江南 · 赣江","kw":["直","爽快","护朋友"],"c":23,"sl":"有话直说，省事","w":"你不太会绕，也不爱猜。喜欢痛快，讨厌磨叽——你把时间留给真事，把脾气留给假话。","h":"爆脾气，三分钟就过去了。","e":"你吵架最久的一次，是为了帮朋友。","p":"S","s":"N","t":"T"},{"n":"南宁","en":"NANNING","r":"南国 · 绿城","kw":["够用就好","会生活","不爱折腾"],"c":24,"sl":"日子舒服，比什么都强","w":"你对生活的期待很朴素：吃好、睡好、有人一起。不爱折腾，也不爱比较——你把“够用就好”过成了一种智慧。","h":"看着没野心，其实很会生活。","e":"你的电动车能驮下整个菜市场。","p":"L","s":"W","t":"Q"},{"n":"贵阳","en":"GUIYANG","r":"西南 · 山城","kw":["适应力","乐观","随遇"],"c":25,"sl":"天无三日晴，心情自己定","w":"你适应力强，什么都吃得下、扛得住。别人抱怨天气，你在找哪家店好吃——你的乐观不是装的，是练出来的。","h":"嘴上说摆烂，活得比谁都认真。","e":"你出门带伞，也带笑。","p":"C","s":"L","t":"N"},{"n":"太原","en":"TAIYUAN","r":"晋地 · 汾河","kw":["实在","有底气","话少"],"c":26,"sl":"一碗面下肚，什么都好说","w":"你不太会说漂亮话，但答应的事一定办。过得不算精致，却很有底气——你的可靠，是能拿出来用的那种。","h":"话少，但句句有着落。","e":"你判断一家店好不好，只看面够不够筋道。","p":"T","s":"O","t":"S"},{"n":"石家庄","en":"SHIJIAZHUANG","r":"华北 · 平原","kw":["低调","能落地","不抱不平"],"c":27,"sl":"稳住脚下，就有去处","w":"你习惯了被路过、被忽略，也习惯了自己把事办成。不张扬，不抱怨——你是那种走到哪都能落地的人。","h":"低调到别人忘了你也会发光。","e":"你比谁都熟悉换乘路线。","p":"S","s":"O","t":"T"},{"n":"兰州","en":"LANZHOU","r":"西北 · 黄河","kw":["倔","不服","一路走"],"c":28,"sl":"认准了，就一路走","w":"你身上有股不服输的劲儿，也有股不轻易改的倔。日子不轻松，但你从没打算绕开——你就是这么一步步走过来的。","h":"嘴上说算了，脚下没停。","e":"你能为一碗面走三条街。","p":"T","s":"N","t":"F"},{"n":"乌鲁木齐","en":"URUMQI","r":"西北 · 天山","kw":["开阔","远","敏感"],"c":29,"sl":"天地很大，心也别小","w":"你不喜欢被框住，也不爱被比较。看得远、走得开——别人在争位置，你在看风景，然后自己找路。","h":"看着豪爽，其实很敏感。","e":"你的作息跟太阳走。","p":"N","s":"T","t":"F"},{"n":"泉州","en":"QUANZHOU","r":"闽南 · 老港","kw":["爱拼","讲情","有来有往"],"c":30,"sl":"敢闯的人，也懂回家","w":"你有股实在的闯劲，也有一份老派的讲究。做事肯下力气，做人有来有往——你不信天上掉，只信手上做。","h":"嘴上说随缘，心里早有主意。","e":"你家的规矩比公司还多。","p":"W","s":"T","t":"O"},{"n":"绍兴","en":"SHAOXING","r":"江南 · 水乡","kw":["文气","藏锋","有味道"],"c":31,"sl":"慢，是想清楚了再走","w":"你不爱喧哗，喜欢有味道的东西。话不多，但一开口就有分量——你把锋芒收在书页里，把脾气藏进酒里。","h":"看着温文，观点极硬。","e":"你能背出别人没听过的句子。","p":"Q","s":"E","t":"T"},{"n":"景德镇","en":"JINGDEZHEN","r":"赣地 · 瓷都","kw":["手艺","打磨","慢工"],"c":32,"sl":"把喜欢的事，做成手艺","w":"你对“做得好不好”特别在意，愿意为一件小事反复打磨。别人追快，你追对——你相信慢下来的东西才留得住。","h":"佛系是假，完美主义是真。","e":"你的杯子和碗，一套配一套。","p":"E","s":"T","t":"Q"},{"n":"大理","en":"DALI","r":"滇西 · 洱海","kw":["自由","说走就走","不解释"],"c":33,"sl":"想走就走，想停就停","w":"你对自由的需求比别人高，对束缚的忍耐比别人低。不喜欢被安排，也不喜欢解释——你只想按自己的节奏活。","h":"看着飘，其实很能扛。","e":"你的行李永远半开着。","p":"F","s":"L","t":"Q"},{"n":"丽江","en":"LIJIANG","r":"滇西 · 古城","kw":["慢","安静","有故事"],"c":34,"sl":"时间在这里，是可以浪费的","w":"你不着急，也不太在意别人怎么跑。喜欢发呆、喜欢旧东西、喜欢没人的巷子——你的安静不是空，是满的。","h":"话不多，一开口全是故事。","e":"你能在一家小店坐一下午。","p":"Q","s":"F","t":"L"},{"n":"桂林","en":"GUILIN","r":"桂北 · 山水","kw":["清爽","松弛","不复杂"],"c":35,"sl":"日子清一点，心就宽一点","w":"你不太爱复杂，喜欢清爽的人和事。不争不抢，却把生活过得有滋味——你是那种一看就让人放松的人。","h":"随和是修养，挑剔在暗处。","e":"你的照片张张像明信片。","p":"L","s":"F","t":"E"},{"n":"敦煌","en":"DUNHUANG","r":"河西 · 戈壁","kw":["浪漫","远方","计划细"],"c":36,"sl":"看过更大的东西，就不纠结了","w":"你心里有块很远的空地，装着风、沙和没去过的地方。对眼前的得失没那么执着——你更在意这辈子有没有真的出发过。","h":"浪漫归浪漫，计划做得极细。","e":"你的壁纸换得比季节还勤。","p":"F","s":"T","t":"Q"},{"n":"喀什","en":"KASHGAR","r":"南疆 · 老城","kw":["人情浓","慢热","不设防"],"c":37,"sl":"人情浓的地方，日子才有味","w":"你重人、重情、重来往。对熟人掏心掏肺，对生人也不设防——你相信人和人之间，热一点总没错。","h":"慢热是假的，一热就过头。","e":"你出门必被拉住聊十分钟。","p":"W","s":"Q","t":"T"},{"n":"延吉","en":"YANJI","r":"东北 · 边城","kw":["干净","好客","有条理"],"c":38,"sl":"把日子收拾干净，人就亮","w":"你讲究，也好客。做事有条理，待人有热乎——你把生活打理得清爽，也把身边人照顾得舒服。","h":"看着讲究，其实很能喝。","e":"你的冰箱永远分类整齐。","p":"S","s":"W","t":"E"},{"n":"北海","en":"BEIHAI","r":"南国 · 海滨","kw":["自在","晒太阳","不赶"],"c":39,"sl":"晒晒太阳，什么都不算事","w":"你对生活的野心不大，对舒服的要求不低。喜欢海、喜欢闲、喜欢不赶时间——你把“过得自在”当成了正经目标。","h":"懒得争，但一点不糊涂。","e":"你的拖鞋比鞋多。","p":"C","s":"L","t":"F"}];
+const QUESTIONS = [{"q":"下雪或下雨的第一天，你的第一反应是——","o":[{"t":"先算路上要多留几分钟","p":"S","s":"O"},{"t":"拍一张，发给不在场的人","p":"F","s":null},{"t":"冲出去踩两脚，图个痛快","p":"N","s":"F"},{"t":"站在窗边看一会儿","p":"Q","s":"L"}]},{"q":"群里有人发一句“出事了”，你——","o":[{"t":"先问清：谁、在哪、什么情况","p":"O","s":"S"},{"t":"直接回“我马上到”","p":"W","s":"N"},{"t":"先稳住发消息的人：别急","p":"Q","s":"L"},{"t":"心里先过一遍最坏的情况","p":"T","s":"O"}]},{"q":"第一天到新地方上班——","o":[{"t":"先把流程、规矩、谁拍板弄清","p":"O","s":null},{"t":"主动打招呼，先混个脸熟","p":"W","s":"N"},{"t":"安静做事，用结果说话","p":"Q","s":"T"},{"t":"观察谁好说话、谁不能惹","p":"C","s":"Q"}]},{"q":"有人当面夸你“你人真好”，你心里——","o":[{"t":"有点不好意思，我没想那么多","p":"W","s":"Q"},{"t":"顺口接一句：那你请我吃饭","p":"N","s":"W"},{"t":"想一想，他为什么这么说","p":"C","s":"O"},{"t":"笑笑，回头该干嘛干嘛","p":"L","s":"Q"}]},{"q":"周末两天完全没安排——","o":[{"t":"把一直想做的事推进一下","p":"S","s":"T"},{"t":"约人吃饭逛街，别空着","p":"W","s":"N"},{"t":"一个人逛展、看片、散步","p":"Q","s":"E"},{"t":"睡到自然醒，起来再说","p":"L","s":"N"}]},{"q":"点外卖时你的习惯是——","o":[{"t":"固定那几家，吃着稳","p":"O","s":null},{"t":"看评分和出餐速度","p":"S","s":"C"},{"t":"想吃点没试过的","p":"C","s":"N"},{"t":"随便，能吃就行","p":"L","s":"Q"}]},{"q":"出门前发现时间有点紧——","o":[{"t":"立刻精简行程，快走","p":"S","s":"N"},{"t":"该带的都带上，不能少","p":"E","s":"O"},{"t":"算了，迟到就迟到","p":"L","s":"F"},{"t":"一边走一边收拾","p":"N","s":"S"}]},{"q":"朋友临时改了约好的时间——","o":[{"t":"有点介意，但还是会调整","p":"T","s":"O"},{"t":"无所谓，正好歇一会儿","p":"L","s":"W"},{"t":"那换个地方玩，正好","p":"C","s":"F"},{"t":"直接问：那到底几点","p":"N","s":"S"}]},{"q":"你手机相册里最多的是——","o":[{"t":"截图、票据、各种记录","p":"O","s":null},{"t":"朋友、饭局、合照","p":"W","s":"N"},{"t":"天空、街角、光影","p":"E","s":"F"},{"t":"猫狗，还有路边的怪东西","p":"C","s":"L"}]},{"q":"到陌生城市，第一件事是——","o":[{"t":"先把路线和住处摸清","p":"O","s":null},{"t":"找一家本地人多的馆子","p":"C","s":null},{"t":"随便走走，看看街","p":"F","s":"Q"},{"t":"找个高处看看全景","p":"E","s":"C"}]},{"q":"你更受不了的是——","o":[{"t":"临时改规则，说好又变","p":"T","s":"O"},{"t":"磨磨蹭蹭，半天没进度","p":"S","s":"N"},{"t":"冷场，没人愿意开口","p":"W","s":"C"},{"t":"被人一直盯着问东问西","p":"Q","s":"L"}]},{"q":"朋友半夜发来一大段情绪——","o":[{"t":"先问发生了什么，再一起想办法","p":"T","s":"O"},{"t":"陪他聊到天亮也没关系","p":"T","s":"N"},{"t":"回个表情包，明天再说","p":"L","s":"N"},{"t":"安静看完，回一句“我在”","p":"Q","s":"W"}]},{"q":"你收拾行李的方式是——","o":[{"t":"列清单，按顺序放进去","p":"E","s":"O"},{"t":"大概装，缺啥到地方买","p":"L","s":"N"},{"t":"衣服按色系卷起来","p":"E","s":"Q"},{"t":"只带最必要的，轻装走","p":"S","s":"F"}]},{"q":"排队排了很久还没动——","o":[{"t":"看看前面流程卡在哪","p":"O","s":null},{"t":"跟旁边人聊两句","p":"W","s":"N"},{"t":"掏手机，随便刷刷","p":"L","s":"Q"},{"t":"换一队，或者换一家","p":"C","s":"S"}]},{"q":"别人给你提了个明显的问题——","o":[{"t":"先确认事实，再改","p":"T","s":"O"},{"t":"心里有点不舒服，但会认","p":"Q","s":"T"},{"t":"当场解释清楚","p":"N","s":"S"},{"t":"先谢他，回头再想","p":"W","s":"E"}]},{"q":"一场聚会里，你常是——","o":[{"t":"组织者，负责往前推","p":"O","s":"S"},{"t":"照顾每个人的那一个","p":"W","s":"E"},{"t":"角落里聊得最深的那位","p":"Q","s":"W"},{"t":"玩得最放得开的那位","p":"N","s":"F"}]},{"q":"你决定一件事，通常靠——","o":[{"t":"信息和一张利弊表","p":"O","s":"S"},{"t":"心里那点直觉","p":"C","s":"F"},{"t":"问问身边的人怎么说","p":"W","s":"T"},{"t":"先做了再说","p":"N","s":"S"}]},{"q":"一个项目只差最后一公里——","o":[{"t":"反复检查，不能出错","p":"E","s":"O"},{"t":"先交付，再慢慢迭代","p":"S","s":"N"},{"t":"有点厌倦，慢慢磨","p":"L","s":"Q"},{"t":"拉着大家一起冲","p":"N","s":null}]},{"q":"理想中的周末午后是——","o":[{"t":"咖啡、书、安静","p":"Q","s":"E"},{"t":"街边小店，随便乱逛","p":"C","s":"F"},{"t":"在家做饭，叫朋友来吃","p":"W","s":"L"},{"t":"出门跑一趟，出身汗","p":"N","s":"T"}]},{"q":"遇到很喜欢的东西，价格有点贵——","o":[{"t":"算一下值不值","p":"S","s":"O"},{"t":"看看有没有更好的","p":"C","s":"E"},{"t":"喜欢就买，快乐要紧","p":"N","s":"L"},{"t":"拍下来，回去再想","p":"Q","s":"E"}]},{"q":"有人在饭桌上开你玩笑——","o":[{"t":"笑着接住，反手一句","p":"N","s":"W"},{"t":"心里记一下，回头再说","p":"T","s":"Q"},{"t":"顺着玩笑把气氛推高","p":"N","s":null},{"t":"轻轻带过，换个话题","p":"L","s":"E"}]},{"q":"搬家或者换城市这件事——","o":[{"t":"提前一个月开始规划","p":"O","s":null},{"t":"兴奋，想看看新生活","p":"C","s":"F"},{"t":"舍不得旧的人和店","p":"W","s":"T"},{"t":"到了再说，反正能活","p":"L","s":"N"}]},{"q":"你怎么处理“没用的东西”——","o":[{"t":"分类、清理、该扔就扔","p":"S","s":"O"},{"t":"留着，说不定哪天有用","p":"T","s":"E"},{"t":"送人，或者改造一下","p":"E","s":null},{"t":"堆着，眼不见为净","p":"L","s":"Q"}]},{"q":"活动结束，大家还在聊——","o":[{"t":"你开始收拾、结账、安排回程","p":"O","s":null},{"t":"你是最后走的那几个","p":"T","s":"N"},{"t":"找个安静的角落待一会儿","p":"Q","s":"L"},{"t":"提议换个地方继续","p":"N","s":"F"}]},{"q":"你对自己的要求，更像——","o":[{"t":"别出错","p":"E","s":"O"},{"t":"别停下","p":"T","s":"S"},{"t":"别难受","p":"L","s":"Q"},{"t":"别白活","p":"F","s":"C"}]},{"q":"有人找你帮忙，你其实有点忙——","o":[{"t":"先看能不能安排开","p":"T","s":"O"},{"t":"直接答应，回头再挤时间","p":"W","s":"N"},{"t":"坦白说最近不太行","p":"S","s":"Q"},{"t":"看这事值不值得，再决定","p":"C","s":"T"}]},{"q":"你的手机通知——","o":[{"t":"分类管理，多余的全关","p":"O","s":null},{"t":"全开，怕错过人","p":"W","s":"T"},{"t":"长期静音，想起来再看","p":"Q","s":"L"},{"t":"想回就回，不回也没事","p":"L","s":"N"}]},{"q":"旅行时你最期待的是——","o":[{"t":"计划里的每个点都走到","p":"S","s":"O"},{"t":"吃到当地最日常的一顿","p":"C","s":null},{"t":"一条没什么人的小路","p":"Q","s":"F"},{"t":"一件没试过的事","p":"N","s":"C"}]},{"q":"一个你很在意的人误解了你——","o":[{"t":"把来龙去脉说清楚","p":"S","s":"O"},{"t":"先冷一下，等情绪过去","p":"Q","s":"T"},{"t":"直接问：你为什么这么想","p":"N","s":"C"},{"t":"不解释，做给他看","p":"T","s":"E"}]},{"q":"如果生活是一间屋子，你希望它——","o":[{"t":"整齐、好用，每样都有位置","p":"E","s":"O"},{"t":"推窗能看到人、听到声音","p":"W","s":"N"},{"t":"有个角落，只属于自己","p":"Q","s":"E"},{"t":"随时能出发，行李就在门口","p":"F","s":"N"}]}];
+const PALETTE = ["#7C9C93","#93A6C0","#C6A582","#A99BBC","#BE8C86","#8FA6A0"];
+const KEYS = ['O','S','W','Q','F','T','C','E','L','N'];
+
+// ===== 状态 =====
+const state = { idx:0, answers:new Array(QUESTIONS.length).fill(null), locked:false };
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+// 首页散点装饰
+(function dots(){
+  const box = $('#mapdots');
+  for(let i=0;i<26;i++){
+    const s = document.createElement('span');
+    s.style.left = (Math.random()*96+2) + '%';
+    s.style.top = (Math.random()*92+4) + '%';
+    box.appendChild(s);
+  }
+})();
+
+function show(view){
+  ['home','quiz','result'].forEach(v => $('#'+v).style.display = v===view ? 'block' : 'none');
+}
+
+// ===== 计分 =====
+function compute(){
+  const score = {}, avail = {};
+  KEYS.forEach(k => { score[k]=0; avail[k]=0; });
+  QUESTIONS.forEach((q,qi)=>{
+    const sel = state.answers[qi];
+    q.o.forEach((o,oi)=>{
+      const hit = oi===sel ? 1 : 0;
+      score[o.p] += 3*hit; avail[o.p] += 3;
+      if(o.s){ score[o.s] += hit; avail[o.s] += 1; }
+    });
+  });
+  const rate = {};
+  KEYS.forEach(k => rate[k] = score[k] / (avail[k] || 1));
+  return { score, rate };
+}
+
+function matchCity(){
+  const { score, rate } = compute();
+  const ranked = CITIES.map((c,i)=>{
+    const sc = rate[c.p]*2.2 + rate[c.s]*1.35 + rate[c.t]*1;
+    return { c, i, sc, core: rate[c.p], total: score[c.p]*2 + score[c.s] + score[c.t] };
+  }).sort((a,b)=> b.sc-a.sc || b.core-a.core || b.total-a.total);
+  const traits = CITIES.length ? KEYS.slice().sort((a,b)=> rate[b]-rate[a]).slice(0,3) : [];
+  return { city: ranked[0].c, ranked, traits };
+}
+
+// ===== 答题 =====
+function renderQ(){
+  const q = QUESTIONS[state.idx];
+  $('#qNow').textContent = String(state.idx+1).padStart(2,'0');
+  $('#qNo').textContent = 'Q ' + String(state.idx+1).padStart(2,'0');
+  $('#qText').textContent = q.q;
+  const done = state.answers.filter(a=>a!==null).length;
+  $('#barFill').style.width = Math.max(4, Math.round((state.idx)/QUESTIONS.length*100)) + '%';
+
+  const box = $('#opts');
+  box.innerHTML = '';
+  q.o.forEach((o,oi)=>{
+    const el = document.createElement('div');
+    el.className = 'opt' + (state.answers[state.idx]===oi ? ' done' : '');
+    el.innerHTML = '<span class="key">' + 'ABCD'[oi] + '</span><span>' + o.t + '</span>';
+    bindTap(el, ()=> choose(oi));
+    box.appendChild(el);
+  });
+  $('#backBtn').style.visibility = state.idx===0 ? 'hidden' : 'visible';
+}
+
+function choose(oi){
+  if(state.locked) return;
+  state.answers[state.idx] = oi;
+  $$('#opts .opt').forEach(el => el.classList.remove('done'));
+  const cards = $$('#opts .opt');
+  if(cards[oi]) cards[oi].classList.add('done');
+  state.locked = true;
+
+  setTimeout(()=>{
+    state.locked = false;
+    if(state.idx < QUESTIONS.length-1){
+      state.idx++;
+      renderQ();
+    } else {
+      finish();
+    }
+  }, 380);
+}
+
+// 手机：滑动不触发选中
+function bindTap(el, fn){
+  let sx=0, sy=0, moved=false;
+  el.addEventListener('pointerdown', e=>{ sx=e.clientX; sy=e.clientY; moved=false; });
+  el.addEventListener('pointermove', e=>{
+    if(Math.abs(e.clientX-sx) > 12 || Math.abs(e.clientY-sy) > 12) moved = true;
+  });
+  el.addEventListener('pointerup', e=>{
+    if(!moved) fn();
+  });
+  el.addEventListener('pointercancel', ()=>{ moved = true; });
+}
+
+function startQuiz(){
+  state.idx = 0;
+  state.answers = new Array(QUESTIONS.length).fill(null);
+  state.locked = false;
+  show('quiz');
+  renderQ();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function finish(){
+  $('#computing').classList.add('show');
+  setTimeout(()=>{
+    $('#computing').classList.remove('show');
+    renderResult();
+  }, 900);
+}
+
+// ===== 结果 =====
+let currentCity = null;
+let currentTraits = [];
+
+function renderResult(){
+  const { city, traits } = matchCity();
+  currentCity = city;
+  currentTraits = traits;
+  const accent = PALETTE[city.c % PALETTE.length];
+
+  $('#pEn').textContent = city.en;
+  $('#pCity').textContent = city.n;
+  $('#pRegion').textContent = city.r;
+  $('#pKw').innerHTML = city.kw.map(k=>'<span>'+k+'</span>').join('');
+  $('#pSlogan').textContent = '“' + city.sl + '”';
+  $('#pWhy').textContent = city.w;
+  $('#pHidden').textContent = city.h;
+  $('#pEgg').textContent = '小彩蛋 · ' + city.e;
+  $('#pTraits').textContent = traits.map(k=>DIM_NAMES[k]).join(' / ') + '——这三样，在你身上都挺明显。';
+
+  const pass = $('#passport');
+  pass.style.background = 'linear-gradient(150deg,' + accent + ' 0%,' + shade(accent,-22) + ' 100%)';
+  show('result');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function shade(hex, pct){
+  const n = parseInt(hex.slice(1),16);
+  const r = Math.min(255,Math.max(0,(n>>16) + pct));
+  const g = Math.min(255,Math.max(0,((n>>8)&255) + pct));
+  const b = Math.min(255,Math.max(0,(n&255) + pct));
+  return '#' + ((r<<16)|(g<<8)|b).toString(16).padStart(6,'0');
+}
+
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=> t.classList.remove('show'), 1800);
+}
+
+function shareText(){
+  if(!currentCity) return '';
+  return '和你灵魂匹配的那座城市是「' + currentCity.n + '」\n' +
+    currentCity.sl + '\n' +
+    '——' + currentCity.kw.join(' · ') + '\n' +
+    '测一测｜和你灵魂匹配的那座城市，你也来试试？';
+}
+
+$('#shareBtn').addEventListener('click', async ()=>{
+  const text = shareText();
+  try{
+    await navigator.clipboard.writeText(text);
+    toast('分享文案已复制');
+  }catch(err){
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('分享文案已复制'); }
+    catch(e){ toast('长按结果页即可复制'); }
+    ta.remove();
+  }
+});
+
+// ===== 结果卡片（Canvas 截图） =====
+function wrapText(ctx, text, x, y, maxW, lh, maxLines){
+  let line = '', lines = 0;
+  for(let i=0;i<text.length;i++){
+    const test = line + text[i];
+    if(ctx.measureText(test).width > maxW && line){
+      ctx.fillText(line, x, y + lines*lh);
+      line = text[i];
+      lines++;
+      if(lines >= maxLines-1){ line = text.slice(i); break; }
+    } else line = test;
+  }
+  ctx.fillText(line, x, y + lines*lh);
+  return y + lines*lh;
+}
+
+async function saveCard(){
+  if(!currentCity) return;
+  const c = currentCity;
+  const accent = PALETTE[c.c % PALETTE.length];
+  const W = 1080, H = 1350;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+
+  // 背景
+  const g = ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#FAF7F1'); g.addColorStop(1,'#F3ECDF');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = accent; ctx.globalAlpha = .12;
+  ctx.beginPath(); ctx.arc(W*0.86, H*0.06, 300, 0, Math.PI*2); ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(W*0.08, H*0.96, 240, 0, Math.PI*2);
+  ctx.globalAlpha = .1; ctx.fill(); ctx.globalAlpha = 1;
+
+  const serif = '"Noto Serif SC","Songti SC",serif';
+  const sans = '"Noto Sans SC","PingFang SC",sans-serif';
+  const ink = '#2F3A42', ink2 = '#5A666E', ink3 = '#8A939A';
+
+  ctx.fillStyle = ink3; ctx.font = '300 22px ' + sans;
+  ctx.textAlign = 'left'; ctx.fillText('CITY SOUL TEST', 88, 96);
+  ctx.textAlign = 'right'; ctx.fillText('和你灵魂匹配的那座城市', W-88, 96);
+  ctx.textAlign = 'left';
+
+  ctx.fillStyle = ink2; ctx.font = '300 24px ' + sans;
+  ctx.fillText(c.en + '  ·  ' + c.r, 88, 150);
+
+  ctx.fillStyle = ink; ctx.font = '700 96px ' + serif;
+  ctx.fillText(c.n, 86, 268);
+
+  // slogan 卡
+  ctx.fillStyle = 'rgba(255,255,255,.66)';
+  roundRect(ctx, 88, 320, W-176, 168, 22); ctx.fill();
+  ctx.fillStyle = accent;
+  ctx.fillRect(88, 320, 6, 168);
+  ctx.fillStyle = ink; ctx.textAlign = 'left';
+  ctx.font = '600 40px ' + serif;
+  wrapText(ctx, '“' + c.sl + '”', 126, 380, W-260, 54, 2);
+
+  // 为什么
+  ctx.fillStyle = ink3; ctx.font = '300 22px ' + sans;
+  ctx.fillText('为什么是这座城', 88, 560);
+  ctx.fillStyle = ink2; ctx.font = '300 30px ' + sans;
+  wrapText(ctx, c.w, 88, 606, W-176, 46, 3);
+
+  // 分隔线
+  ctx.strokeStyle = '#E0D6C6'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(88, 792); ctx.lineTo(W-88, 792); ctx.stroke();
+
+  // 隐藏特质
+  ctx.fillStyle = ink3; ctx.font = '300 22px ' + sans;
+  ctx.fillText('你的隐藏特质', 88, 838);
+  ctx.fillStyle = ink2; ctx.font = '300 30px ' + sans;
+  wrapText(ctx, c.h, 88, 884, W-176, 46, 2);
+
+  // 彩蛋
+  ctx.fillStyle = accent;
+  roundRect(ctx, 88, 986, W-176, 132, 18); ctx.globalAlpha = .12; ctx.fill(); ctx.globalAlpha = 1;
+  ctx.fillStyle = '#6B6357'; ctx.font = '300 26px ' + sans;
+  wrapText(ctx, '小彩蛋 · ' + c.e, 114, 1030, W-228, 40, 2);
+
+  // 底部
+  ctx.fillStyle = ink3; ctx.font = '300 24px ' + sans;
+  ctx.fillText('测一测｜你是哪座城市的气质', 88, H-96);
+  ctx.textAlign = 'right';
+  ctx.fillText(c.kw.join(' · '), W-88, H-96);
+  ctx.textAlign = 'left';
+
+  cv.toBlob(blob=>{
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '灵魂城市-' + c.n + '.png';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+    toast('结果卡片已保存');
+  }, 'image/png');
+}
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+$('#startBtn').addEventListener('click', startQuiz);
+$('#backBtn').addEventListener('click', ()=>{
+  if(state.idx>0){ state.idx--; renderQ(); }
+});
+$('#retryBtn').addEventListener('click', startQuiz);
+$('#saveBtn').addEventListener('click', saveCard);
+</script>
+</body>
+</html>
